@@ -1,6 +1,11 @@
 """打分：奖池 ÷ 拥挤度。复刻选赛教训——太挤的直接跳过，付费的不碰。"""
 from datetime import datetime, timezone
 
+from .config import LOG_LEVEL
+
+import logging
+log = logging.getLogger("bounty_scout")
+
 
 def _deadline(c):
     d = c.get("deadline")
@@ -37,6 +42,8 @@ def score(c, now=None):
     if hours_left < 6:
         s *= 0.5
     verdict = "值得打" if crowd <= 200 else ("太挤，跳过" if crowd > 500 else "谨慎")
+    log.debug("%s: pot=%.0f places=%d subs=%d crowd=%.1fx ev=%.3f hours=%.1f score=%.2f %s",
+              c.get("title", "")[:50], pot, places, subs, crowd, ev, hours_left, s, verdict)
     return {**c, "_pot": pot, "_places": places, "_subs": subs,
             "_crowd": round(crowd, 1), "_ev": round(ev, 3),
             "_hours_left": round(hours_left, 1), "_score": round(s, 2),

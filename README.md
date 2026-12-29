@@ -14,7 +14,10 @@ Python 3.10+，无必需依赖（装了 `requests` 会优先用它抓取，没�
 ```bash
 python3 main.py            # 真实数据：抓 make.fun 公开 API → briefings/briefing-YYYY-MM-DD.md
 python3 main.py --sample   # 离线样例自测（简报明确标注 SAMPLE）
-python3 main.py --no-sinks # 不尝试 Box/GitHub 落盘
+python3 main.py --no-sinks           不尝试 Box/GitHub 落盘
+python3 main.py --config .env        指定配置文件路径
+python3 main.py --verbose            输出详细调试日志
+python3 main.py --dry-run            不真正上传/开 issue，只演示流程
 ```
 
 无模型 key 时自动降级为模板简报；Box/GitHub 未配置时自动跳过，不报错。
@@ -24,7 +27,8 @@ python3 main.py --no-sinks # 不尝试 Box/GitHub 落盘
 | 文件 | 作用 |
 |---|---|
 | `main.py` | 入口：抓取 → 打分 → 简报 → 落盘 |
-| `bounty_scout/makefun.py` | make.fun 公开 API（`GET /api/competitions?status=open`，免 key）+ 样例降级 |
+| `bounty_scout/config.py` | 从 .env 和环境变量读取配置，带默认值 |
+| `bounty_scout/makefun.py` | make.fun 公开 API（`GET /api/competitions?status=open`，免 key）+ 样例降级，带重试退避 |
 | `bounty_scout/scoring.py` | 打分：过滤付费/截止，奖池、名额、提交量、剩余时间 → 分数与判断 |
 | `bounty_scout/model.py` | OpenAI 兼容模型调用（base_url/key 走环境变量） |
 | `bounty_scout/briefing.py` | Markdown 简报（模型版优先，模板降级） |
