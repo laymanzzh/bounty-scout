@@ -18,7 +18,6 @@ from bounty_scout.sinks import open_github_issue, upload_to_box
 
 ROOT = Path(__file__).parent
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", action="store_true")
@@ -30,7 +29,8 @@ def main():
     else:
         try:
             comps = fetch_competitions()
-            source = f"make.fun 公开 API（status=open，共 {len(comps)} 场）"
+            stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            source = f"make.fun 公开 API（status=open，全部分页共 {len(comps)} 场；抓取时间 {stamp}）"
         except Exception as e:
             print(f"[warn] 抓取失败（{e}），降级样例数据")
             comps, source = SAMPLE, "内置样例数据（SAMPLE，真实 API 抓取失败降级）"
@@ -53,7 +53,6 @@ def main():
         print(upload_to_box(fname, md))
         print(open_github_issue(f"Bounty Scout 简报 {fname[9:-3]}", md))
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
